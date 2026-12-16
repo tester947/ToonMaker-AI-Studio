@@ -1,0 +1,19 @@
+*.iml
+.gradle/
+/local.properties
+.idea/
+.DS_Store
+build/
+/captures
+.externalNativeBuild
+.cxx
+.kotlin/
+*.apk
+*.aab
+*.keystore
+*.jks
+google-services.json
+# Never commit downloaded AI models
+*.gguf
+*.bin
+!gradle/wrapper/gradle-wrapper.jar
