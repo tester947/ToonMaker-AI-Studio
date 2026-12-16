@@ -31,6 +31,9 @@ object RenderPlanner {
             warnings += "Gaps between video clips are closed in the export"
         }
         if (videoClips.any { it.transitionIn != null }) warnings += "Transitions are not rendered yet"
+        if (timeline.allClips().any { it.speedPercent != 100 }) {
+            warnings += "Speed changes are not rendered yet, clips play at 1x"
+        }
 
         val videoGainFactor = trackGain(videoTrack, anySolo = anySolo)
         var cursor = 0L
@@ -77,7 +80,8 @@ object RenderPlanner {
         timelineStartUs = timelineStartUs,
         sourceStartUs = clip.sourceStartUs,
         sourceEndUs = clip.sourceEndUs,
-        speedPercent = clip.speedPercent,
+        // The first version's preview and export play every clip at 1x (see warnings).
+        speedPercent = 100,
         gain = (clip.volumePercent / 100f * trackGain).coerceIn(0f, 1f),
     )
 

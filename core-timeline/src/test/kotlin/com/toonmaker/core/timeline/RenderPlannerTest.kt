@@ -70,4 +70,11 @@ class RenderPlannerTest {
         // 5 Mbps + 128 kbps for 60 s is about 38 MB.
         assertEquals(38_460_000L, p720)
     }
+
+    @Test
+    fun speedChangesPlayAt1xWithWarningForNow() {
+        val plan = RenderPlanner.plan(twoVideos().applyOk(TimelineEdit.SetClipSpeed("b", 200)))
+        assertEquals(20 * SEC, plan.durationUs)
+        assertTrue(plan.warnings.any { "Speed" in it })
+    }
 }
