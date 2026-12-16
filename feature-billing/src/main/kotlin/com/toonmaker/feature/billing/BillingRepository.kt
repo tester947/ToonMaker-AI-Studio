@@ -37,7 +37,7 @@ import kotlin.coroutines.resume
 @Singleton
 class BillingRepository @Inject constructor(
     @ApplicationContext context: Context,
-) : Entitlements, PurchasesUpdatedListener {
+) : Entitlements {
     private val prefs = context.getSharedPreferences("billing", Context.MODE_PRIVATE)
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
@@ -49,8 +49,15 @@ class BillingRepository @Inject constructor(
 
     private var productDetails: ProductDetails? = null
 
+    // Kept private so other modules don't need Play Billing on their classpath.
+    private val purchasesListener = PurchasesUpdatedListener { result, purchases ->
+        if (result.responseCode == BillingClient.BillingResponseCode.OK && purchases != null) {
+            scope.launch { handlePurchases(purchases) }
+        }
+    }
+
     private val client: BillingClient = BillingClient.newBuilder(context)
-        .setListener(this)
+        .setListener(purchasesListener)
         .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
         .build()
 
@@ -85,11 +92,6 @@ class BillingRepository @Inject constructor(
         }
     }
 
-    override fun onPurchasesUpdated(result: BillingResult, purchases: MutableList<Purchase>?) {
-        if (result.responseCode == BillingClient.BillingResponseCode.OK && purchases != null) {
-            scope.launch { handlePurchases(purchases) }
-        }
-    }
 
     private suspend fun connect(): Boolean {
         if (client.isReady) return true
